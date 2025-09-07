@@ -174,6 +174,35 @@ void Adafruit_SharpMem::drawPixel(int16_t x, int16_t y, uint16_t color) {
 }
 
 /**************************************************************************/
+void Adafruit_SharpMem::alphaBlendPixel(int16_t x, int16_t y, uint16_t color) {
+  if ((x < 0) || (x >= _width) || (y < 0) || (y >= _height))
+    return;
+
+  switch (rotation) {
+  case 1:
+    _swap_int16_t(x, y);
+    x = WIDTH - 1 - x;
+    break;
+  case 2:
+    x = WIDTH - 1 - x;
+    y = HEIGHT - 1 - y;
+    break;
+  case 3:
+    _swap_int16_t(x, y);
+    y = HEIGHT - 1 - y;
+    break;
+  }
+
+  if (color) {
+    sharpmem_buffer[(y * WIDTH + x) / 8] |= pgm_read_byte(&set[x & 7]);
+  } else {
+    sharpmem_buffer[(y * WIDTH + x) / 8] &= pgm_read_byte(&clr[x & 7]);
+  }
+}
+
+
+
+/**************************************************************************/
 /*!
     @brief Gets the value (1 or 0) of the specified pixel from the buffer
 
